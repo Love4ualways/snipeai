@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SNIPEAI // Meme Coin Hunter & Explainable Risk Terminal</title>
+  <style>
+    :root {
+      --bg-0: #07090d;
+      --bg-1: #0d1118;
+      --bg-2: #131924;
+      --bg-3: #1a2232;
+      --border: #232d3f;
+      --border-bright: #33435e;
+      --text-0: #f1f5f9;
+      --text-1: #cbd5e1;
+      --text-2: #8494ad;
+      --text-3: #56657d;
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.15);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --cyan: #06b6d4;
+      --cyan-dim: rgba(6, 182, 212, 0.14);
+      --purple: #a855f7;
+      --purple-dim: rgba(168, 85, 247, 0.15);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-1); }
+    ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+    /* Top Risk Disclaimer Bar */
+    .risk-banner {
+      background: linear-gradient(90deg, rgba(245,158,11,0.14), rgba(239,68,68,0.12), rgba(245,158,11,0.14));
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11.5px;
+      color: #fde68a;
+    }
+    .risk-banner strong { color: #fbbf24; }
+    .risk-badge-sim {
+      background: rgba(6, 182, 212, 0.18);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: #67e8f9;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      background: var(--bg-1);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-box {
+      width: 30px; height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      display: grid; place-items: center;
+      font-weight: 800; color: #05070a; font-size: 14px;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
+    }
+    .brand-title { font-weight: 800; font-size: 14px; letter-spacing: 0.04em; }
+    .brand-sub { font-size: 10.5px; color: var(--text-2); }
+
+    .pulse-metrics {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .metric-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+    .dot-live {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.6s infinite;
+    }
+    .dot-paused { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: none; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+    .wallet-box {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .btn {
+      background: var(--bg-2);
+      color: var(--text-0);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.12s ease;
+    }
+    .btn:hover { background: var(--bg-3); border-color: var(--border-bright); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0891b2, #0284c7);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-danger { background: var(--red-dim); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239,68,68,0.25); }
+    .btn-success { background: var(--green-dim); border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
+    .btn-success:hover { background: rgba(16,185,129,0.25); }
+    .btn-active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: #67e8f9;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 430px;
+      grid-template-rows: auto 1fr 220px;
+      height: calc(100vh - 82px);
+      min-height: 680px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      grid-column: 1 / 2;
+      background: var(--bg-1);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .filter-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .chip-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .chip:hover { color: var(--text-0); border-color: var(--border-bright); }
+    .chip.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: #67e8f9;
+    }
+    .chip.danger-active {
+      background: var(--red-dim);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .search-wrap {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .input {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: var(--text-0);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--cyan); }
+    select.input { cursor: pointer; }
+
+    /* Scanner Table */
+    .scanner-wrap {
+      grid-column: 1 / 2;
+      grid-row: 2 / 3;
+      border-right: 1px solid var(--border);
+      overflow: auto;
+      background: var(--bg-0);
+    }
+    table.scanner {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    table.scanner thead {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--bg-1);
+      border-bottom: 1px solid var(--border);
+    }
+    table.scanner th {
+      padding: 7px 10px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-2);
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    table.scanner th:hover { color: var(--text-0); }
+    table.scanner td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(35, 45, 63, 0.55);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    table.scanner tbody tr {
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    table.scanner tbody tr:hover { background: rgba(26, 34, 50, 0.65); }
+    table.scanner tbody tr.selected {
+      background: rgba(6, 182, 212, 0.11);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+    .flash-up { animation: flashGreen 0.65s ease; }
+    .flash-down { animation: flashRed 0.65s ease; }
+    @keyframes flashGreen { 0%{background:rgba(16,185,129,0.22);} 100%{background:transparent;} }
+    @keyframes flashRed { 0%{background:rgba(239,68,68,0.22);} 100%{background:transparent;} }
+
+    .token-cell { display: flex; align-items: center; gap: 9px; min-width: 185px; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 7px;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 12px; color: #fff;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.14);
+      position: relative;
+    }
+    .chain-dot {
+      position: absolute; bottom: -3px; right: -3px;
+      width: 13px; height: 13px; border-radius: 50%;
+      font-size: 7px; font-weight: 800;
+      display: grid; place-items: center;
+      border: 1.5px solid var(--bg-0);
+    }
+    .ch-SOL { background: #9945ff; color: #fff; }
+    .ch-BASE { background: #0052ff; color: #fff; }
+    .ch-ETH { background: #627eea; color: #fff; }
+
+    .token-meta { display: flex; flex-direction: column; gap: 1px; max-width: 145px; }
+    .token-sym { font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 5px; }
+    .token-sub { font-size: 10.5px; color: var(--text-2); display: flex; align-items: center; gap: 5px; }
+    .copy-ca {
+      color: var(--text-3); cursor: pointer; font-size: 10px;
+      padding: 0 3px; border-radius: 3px;
+    }
+    .copy-ca:hover { color: var(--cyan); background: var(--bg-3); }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .warn { color: var(--amber); }
+
+    .tx-bar {
+      width: 68px; height: 4px; border-radius: 2px;
+      background: var(--red); overflow: hidden; margin-top: 3px;
+    }
+    .tx-bar-fill { height: 100%; background: var(--green); }
+
+    .safety-strip { display: flex; gap: 3px; }
+    .s-pill {
+      font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 3px;
+      border: 1px solid transparent;
+    }
+    .s-ok { background: var(--green-dim); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+    .s-warn { background: var(--amber-dim); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+    .s-bad { background: var(--red-dim); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+
+    .score-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 7px; border-radius: 5px; font-weight: 700; font-size: 11px;
+    }
+    .score-high { background: var(--green-dim); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .score-mid { background: var(--amber-dim); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .score-low { background: var(--red-dim); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+
+    .quick-snipe-btn {
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 11px; font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-snipe-btn:hover { background: rgba(6,182,212,0.28); }
+    .quick-snipe-btn.risky {
+      background: var(--red-dim); border-color: rgba(239,68,68,0.45); color: #fca5a5;
+    }
+
+    /* Right Inspector Panel */
+    .inspector {
+      grid-column: 2 / 3;
+      grid-row: 1 / 4;
+      background: var(--bg-1);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .insp-section {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .insp-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .section-title {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-2); font-weight: 700; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 9px;
+    }
+    .kpi-card {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 8px;
+    }
+    .kpi-label { font-size: 10px; color: var(--text-2); }
+    .kpi-val { font-size: 12px; font-weight: 700; margin-top: 1px; }
+
+    /* Chart Box */
+    .chart-box {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px;
+      margin-top: 8px;
+    }
+    .chart-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 4px; font-size: 10.5px; color: var(--text-2);
+    }
+
+    /* Explainable AI Breakdown */
+    .ai-factor {
+      margin-bottom: 8px;
+    }
+    .ai-factor-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-weight: 600; margin-bottom: 3px;
+    }
+    .ai-bar-track {
+      width: 100%; height: 6px; background: var(--bg-0); border-radius: 3px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .ai-bar-fill { height: 100%; border-radius: 3px; transition: width 0.25s ease; }
+    .ai-reason { font-size: 10.5px; color: var(--text-2); margin-top: 3px; }
+
+    .bear-box {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+    .bear-box h4 {
+      font-size: 11px; color: #fca5a5; margin-bottom: 4px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .bear-box ul { padding-left: 16px; font-size: 11px; color: #fecaca; }
+    .bear-box li { margin-bottom: 2px; }
+
+    /* Contract Audit Grid */
+    .audit-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .audit-item {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: 5px; padding: 6px 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px;
+    }
+
+    /* Sniper Execution Panel */
+    .exec-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+    .preset-btn {
+      background: var(--bg-2); border: 1px solid var(--border); color: var(--text-1);
+      padding: 5px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .preset-btn.active, .preset-btn:hover {
+      border-color: var(--cyan); color: #67e8f9; background: var(--cyan-dim);
+    }
+    .exec-settings {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;
+      font-size: 11px;
+    }
+    .impact-line {
+      display: flex; justify-content: space-between; font-size: 11px;
+      color: var(--text-2); margin-bottom: 8px;
+    }
+    .risk-gate-box {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--red);
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: #fecaca;
+    }
+
+    /* Bottom Dock: Positions / AI Alert Log / Auto-Filter */
+    .bottom-dock {
+      grid-column: 1 / 2;
+      grid-row: 3 / 4;
+      background: var(--bg-1);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .dock-tabs {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-2);
+    }
+    .tab-list { display: flex; gap: 4px; }
+    .tab-btn {
+      background: transparent; border: none; color: var(--text-2);
+      padding: 8px 11px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+    .dock-body { flex: 1; overflow-y: auto; padding: 8px 12px; }
+
+    .pos-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .pos-table th {
+      text-align: left; color: var(--text-2); font-size: 10.5px; padding: 4px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pos-table td { padding: 6px; border-bottom: 1px solid rgba(35,45,63,0.4); }
+
+    .alert-feed { display: flex; flex-direction: column; gap: 5px; }
+    .alert-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 5px 8px; border-radius: 5px; background: var(--bg-2);
+      border-left: 3px solid var(--cyan); font-size: 11.5px;
+      cursor: pointer;
+    }
+    .alert-row.warn { border-left-color: var(--amber); }
+    .alert-row.crit { border-left-color: var(--red); }
+    .alert-row:hover { background: var(--bg-3); }
+
+    .rules-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end;
+    }
+    .rule-field label { display: block; font-size: 10.5px; color: var(--text-2); margin-bottom: 3px; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 16px; left: 16px; z-index: 99;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .toast {
+      background: var(--bg-3); border: 1px solid var(--border-bright);
+      color: var(--text-0); padding: 8px 12px; border-radius: 6px;
+      font-size: 11.5px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Responsive fallback */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 420px auto 240px;
+        height: auto;
+      }
+      .inspector { grid-column: 1 / 2; grid-row: 3 / 4; border-top: 1px solid var(--border); }
+      .bottom-dock { grid-row: 4 / 5; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mandatory Risk & Informational Banner -->
+  <div class="risk-banner">
+    <div>
+      <strong>HIGH-RISK WARNING:</strong> Meme coin trading involves extreme volatility and frequent rug pulls. <strong>No profit is guaranteed.</strong> All AI scores, contract audits, and signals are <strong>informational intelligence only</strong> — not financial advice. Always verify on-chain before risking capital.
+    </div>
+    <span class="risk-badge-sim">PAPER SNIPER SIMULATOR • NO REAL FUNDS</span>
+  </div>
+
+  <!-- Top Navigation & Live Telemetry -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-box">⚡</div>
+      <div>
+        <div class="brand-title">SNIPEAI <span style="color:var(--cyan);">// ALPHA TERMINAL</span></div>
+        <div class="brand-sub">Explainable Meme Coin Discovery &amp; Pre-Trade Rug Defense</div>
+      </div>
+    </div>
+
+    <div class="pulse-metrics">
+      <div class="metric-pill">
+        <span class="dot-live" id="feedDot"></span>
+        <span id="feedStatusText" class="mono">LIVE STREAM</span>
+        <button class="btn" id="pauseBtn" style="padding:2px 7px;font-size:10.5px;" title="Shortcut: Space">Pause</button>
+      </div>
+      <div class="metric-pill mono">
+        <span style="color:var(--text-2);">RPC</span>
+        <span class="pos" id="rpcLatency">16ms</span>
+      </div>
+      <div class="metric-pill mono">
+        <span style="color:var(--text-2);">SOL</span>
+        <span id="solPrice">$196.40</span>
+      </div>
+      <div class="metric-pill mono">
+        <span style="color:var(--text-2);">PAPER BAL</span>
+        <span style="color:#67e8f9;font-weight:700;" id="paperBalance">12.500 SOL</span>
+      </div>
+    </div>
+
+    <div class="wallet-box">
+      <button class="btn" id="killSwitchBtn" title="Hide Critical Risk & Honeypot tokens">🛡️ Safe Mode: OFF</button>
+      <button class="btn btn-primary" id="spawnTokenBtn">+ Simulate New Launch</button>
+    </div>
+  </header>
+
+  <!-- Main Terminal Grid -->
+  <main class="workspace">
+
+    <!-- Filter & Preset Strip -->
+    <section class="filter-bar">
+      <div class="filter-row">
+        <div class="chip-group" id="chainChips">
+          <button class="chip active" data-chain="ALL">All Chains</button>
+          <button class="chip" data-chain="SOL">Solana (Pump/Ray)</button>
+          <button class="chip" data-chain="BASE">Base</button>
+          <button class="chip" data-chain="ETH">Ethereum</button>
+        </div>
+
+        <div class="search-wrap">
+          <input class="input" id="searchInput" placeholder="Search ticker, name, CA ( / )" style="width:205px;" />
+          <select class="input" id="sortSelect">
+            <option value="aiScore">Sort: AI Conviction</option>
+            <option value="ageSec">Sort: Newest Launch</option>
+            <option value="vol5m">Sort: 5m Volume</option>
+            <option value="liq">Sort: Liquidity</option>
+            <option value="riskScore">Sort: Lowest Risk</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="chip-group" id="presetChips">
+          <button class="chip active" data-preset="ALL">All Signals</button>
+          <button class="chip" data-preset="FRESH">🔥 Fresh (&lt;15m)</button>
+          <button class="chip" data-preset="BONDING">⚡ Curve 75%+</button>
+          <button class="chip" data-preset="LOWRISK">🛡️ Verified Low Risk</button>
+          <button class="chip" data-preset="WHALE">🐋 Smart Money Flow</button>
+          <button class="chip" data-preset="DEGEN">💀 High-Risk / Unaudited</button>
+        </div>
+        <span class="mono" style="font-size:11px;color:var(--text-2);" id="matchCount">Showing 0 tokens</span>
+      </div>
+    </section>
+
+    <!-- High-Density Scanner Table -->
+    <section class="scanner-wrap">
+      <table class="scanner">
+        <thead>
+          <tr>
+            <th>Token / Age</th>
+            <th>Price / 5m</th>
+            <th>Chart</th>
+            <th>MCap / Liq</th>
+            <th>5m Vol &amp; Flow</th>
+            <th>Safety Flags</th>
+            <th>AI Alpha</th>
+            <th>Rug Risk</th>
+            <th>Snipe (Sim)</th>
+          </tr>
+        </thead>
+        <tbody id="scannerBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Right-Hand Explainable AI & Sniper Inspector -->
+    <aside class="inspector" id="inspectorPanel"></aside>
+
+    <!-- Bottom Dock: Paper Positions, AI Signal Log, Sniper Auto-Filters -->
+    <section class="bottom-dock">
+      <div class="dock-tabs">
+        <div class="tab-list">
+          <button class="tab-btn active" data-tab="positions">Paper Positions (<span id="posCount">0</span>)</button>
+          <button class="tab-btn" data-tab="alerts">AI Signal &amp; Risk Log (<span id="alertCount">0</span>)</button>
+          <button class="tab-btn" data-tab="rules">AI Hunter Thresholds</button>
+        </div>
+        <div class="mono" style="font-size:11px;color:var(--text-2);">
+          Unrealized PnL: <span id="totalPnl" style="font-weight:700;">0.000 SOL</span>
+        </div>
+      </div>
+
+      <div class="dock-body" id="dockBody"></div>
+    </section>
+
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+<script>
+(() => {
+  // ==========================================
+  // 1. STATE & SEED DATA (TRANSPARENT MODEL)
+  // ==========================================
+  const rand = (min, max) => Math.random() * (max - min) + min;
+  const randInt = (min, max) => Math.floor(rand(min, max + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const genCA = (chain) => {
+    const chars = chain === 'SOL'
+      ? '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+      : '0123456789abcdef';
+    let s = chain === 'SOL' ? '' : '0x';
+    const len = chain === 'SOL' ? 44 : 40;
+    for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  };
+
+  const COLORS = ['#0891b2','#7c3aed','#db2777','#059669','#d97706','#2563eb','#dc2626'];
+
+  function computeExplainableScores(t) {
+    // Transparent mathematical breakdown (sums to 100 max)
+    // 1) Orderflow & Momentum (0-30)
+    const buyRatio = t.buys5m / Math.max(1, t.buys5m + t.sells5m);
+    let flowPts = Math.round(Math.min(30, (buyRatio * 20) + (Math.min(t.vol5m, 120000) / 120000) * 10));
+    if (t.chg5m < -15) flowPts = Math.max(2, flowPts - 10);
+
+    // 2) Smart Money & Clustering (0-25)
+    let smartPts = Math.min(25, t.smartWallets * 4 + (t.devClean ? 7 : 0) - Math.round(t.bundlePct * 0.45));
+    smartPts = Math.max(0, Math.min(25, smartPts));
+
+    // 3) On-Chain Safety & Distribution (0-30)
+    let safetyPts = 0;
+    if (t.mintRevoked) safetyPts += 8;
+    if (t.freezeRevoked) safetyPts += 7;
+    if (t.lpBurned) safetyPts += 8;
+    if (t.sellTax <= 1 && !t.isHoneypot) safetyPts += 4;
+    if (t.top10Pct <= 20) safetyPts += 3;
+    else if (t.top10Pct > 35) safetyPts = Math.max(0, safetyPts - 8);
+
+    // 4) Narrative & Social Velocity (0-15)
+    let socialPts = Math.max(0, Math.min(15, Math.round((t.socialVelocity / 100) * 15 - (t.botRatio > 40 ? 5 : 0))));
+
+    const aiScore = Math.max(1, Math.min(99, flowPts + smartPts + safetyPts + socialPts));
+
+    // Explicit Rug/Contract Risk Score (0 = safest, 100 = critical danger)
+    let riskScore = 10;
+    if (!t.mintRevoked) riskScore += 28;
+    if (!t.freezeRevoked) riskScore += 20;
+    if (!t.lpBurned) riskScore += 22;
+    if (t.isHoneypot || t.sellTax > 15) riskScore += 40;
+    if (t.top10Pct > 30) riskScore += Math.min(20, Math.round((t.top10Pct - 25) * 0.8));
+    if (t.bundlePct > 15) riskScore += 15;
+    if (t.liq < 12000) riskScore += 12;
+    if (!t.devClean) riskScore += 14;
+    riskScore = Math.max(4, Math.min(99, riskScore));
+
+    // Bear Cases / Counter-Signals (Mandatory Transparency)
+    const bearCases = [];
+    if (t.isHoneypot) bearCases.push('CRITICAL: Simulated sell transaction reverted or >40% sell tax detected.');
+    if (!t.mintRevoked) bearCases.push('Mint Authority ACTIVE: Deployer can mint unlimited tokens and dilute liquidity.');
+    if (!t.freezeRevoked) bearCases.push('Freeze Authority ACTIVE: Holder wallets can be blacklisted from transferring.');
+    if (!t.lpBurned) bearCases.push('LP NOT burned/locked: Liquidity pool can be pulled at any moment.');
+    if (t.top10Pct > 25) bearCases.push(`High concentration: Top 10 wallets control ${t.top10Pct.toFixed(1)}% of supply.`);
+    if (t.bundlePct > 12) bearCases.push(`Block-0 Bundler Alert: ${t.bundlePct.toFixed(1)}% supply sniped in launch bundle.`);
+    if (!t.devClean) bearCases.push('Deployer funded via unverified mixer/fresh CEX wallet; prior launch history unknown.');
+    if (t.ageSec < 600) bearCases.push(`Ultra-early token (${formatAge(t.ageSec)} old): Extreme slippage and post-launch dump risk.`);
+    const maxSafeClip = Math.round(t.liq * 0.025);
+    bearCases.push(`Depth cap: Trades above ~$${maxSafeClip.toLocaleString()} will incur >5% price impact.`);
+
+    t.breakdown = {
+      flowPts,
+      smartPts,
+      safetyPts,
+      socialPts,
+      buyRatio,
+      flowReason: `${(buyRatio*100).toFixed(0)}% buy ratio (${t.buys5m}B/${t.sells5m}S); 5m vol $${Math.round(t.vol5m).toLocaleString()}.`,
+      smartReason: `${t.smartWallets} tracked alpha wallets active; ${t.bundlePct.toFixed(1)}% Block-0 bundle cluster.`,
+      safetyReason: `Mint ${t.mintRevoked?'Revoked':'OPEN'}, Freeze ${t.freezeRevoked?'Revoked':'OPEN'}, LP ${t.lpBurned?'Burned':'Unlocked'}, Top10 ${t.top10Pct.toFixed(1)}%.`,
+      socialReason: `Organic velocity ${t.socialVelocity}/100 with ~${t.botRatio}% estimated bot chatter.`
+    };
+    t.aiScore = aiScore;
+    t.riskScore = riskScore;
+    t.bearCases = bearCases;
+    return t;
+  }
+
+  function createToken(opts = {}) {
+    const chain = opts.chain || pick(['SOL', 'SOL', 'SOL', 'BASE', 'ETH']);
+    const names = [
+      ['WIFCAT', 'WifHat Cat'], ['BONKAI', 'Bonk Neural'], ['PEPE99', 'Pepe Protocol 99'],
+      ['TURBOFROG', 'Turbo Frog'], ['SIGMADOG', 'Sigma Doge'], ['NEKOCHAN', 'Neko Sniper'],
+      ['MOONRUG', 'Moonshot Inu'], ['GIGACAT', 'Giga Cat'], ['BASESHI', 'Based Shiba'],
+      ['ZKEK', 'Zero Knowledge Kek'], ['PUMPBOT', 'Pump Terminal'], ['CHADGPT', 'Chad GPT']
+    ];
+    const [sym, name] = opts.pair || pick(names);
+    const riskyProfile = opts.riskyProfile ?? (Math.random() < 0.34);
+
+    const price = opts.price || rand(0.00004, 0.045);
+    const liq = opts.liq || (riskyProfile ? rand(4500, 28000) : rand(24000, 210000));
+    const mcap = liq * rand(2.2, 6.8);
+    const buys5m = opts.buys5m || randInt(28, 280);
+    const sells5m = opts.sells5m || (riskyProfile ? randInt(40, 220) : randInt(12, 130));
+    const history = [];
+    let p = price * rand(0.75, 1.05);
+    for (let i = 0; i < 28; i++) {
+      p = Math.max(0.000005, p * (1 + rand(-0.075, 0.09)));
+      history.push(p);
+    }
+    history.push(price);
+
+    const t = {
+      id: 'tok_' + Math.random().toString(36).slice(2, 9),
+      sym: opts.sym || sym,
+      name: opts.name || name,
+      chain,
+      ca: genCA(chain),
+      color: pick(COLORS),
+      ageSec: opts.ageSec ?? randInt(35, 3400),
+      price,
+      chg5m: opts.chg5m ?? rand(-22, 94),
+      liq,
+      mcap,
+      vol5m: rand(9000, 185000),
+      buys5m,
+      sells5m,
+      bondingPct: chain === 'SOL' ? (opts.bondingPct ?? randInt(42, 100)) : 100,
+      mintRevoked: opts.mintRevoked ?? (!riskyProfile || Math.random() > 0.55),
+      freezeRevoked: opts.freezeRevoked ?? (!riskyProfile || Math.random() > 0.45),
+      lpBurned: opts.lpBurned ?? (!riskyProfile || Math.random() > 0.5),
+      isHoneypot: opts.isHoneypot ?? (riskyProfile && Math.random() < 0.25),
+      sellTax: opts.sellTax ?? (riskyProfile && Math.random() < 0.3 ? randInt(12, 45) : 0),
+      top10Pct: opts.top10Pct ?? (riskyProfile ? rand(26, 58) : rand(9, 21)),
+      bundlePct: opts.bundlePct ?? (riskyProfile ? rand(14, 38) : rand(1, 9)),
+      smartWallets: opts.smartWallets ?? (riskyProfile ? randInt(0, 2) : randInt(2, 6)),
+      devClean: opts.devClean ?? (!riskyProfile),
+      socialVelocity: randInt(28, 96),
+      botRatio: riskyProfile ? randInt(35, 78) : randInt(6, 26),
+      history,
+      smartMarks: [randInt(5, 14), randInt(17, 25)],
+      flash: ''
+    };
+    return computeExplainableScores(t);
+  }
+
+  const initialTokens = [
+    createToken({ pair:['GIGACAT','Giga Cat AI'], chain:'SOL', ageSec:210, riskyProfile:false, smartWallets:5, bondingPct:89, chg5m:42.4, top10Pct:13.4, bundlePct:4.2 }),
+    createToken({ pair:['BONKAI','Bonk Neural'], chain:'SOL', ageSec:480, riskyProfile:false, smartWallets:4, bondingPct:96, chg5m:28.1, top10Pct:15.8, bundlePct:6.1 }),
+    createToken({ pair:['BASESHI','Based Shiba'], chain:'BASE', ageSec:920, riskyProfile:false, smartWallets:6, chg5m:19.7, top10Pct:11.9, bundlePct:2.8 }),
+    createToken({ pair:['MOONRUG','Moonshot Inu'], chain:'SOL', ageSec:95, riskyProfile:true, mintRevoked:false, lpBurned:false, top10Pct:47.2, bundlePct:31.5, chg5m:64.0 }),
+    createToken({ pair:['ZKEK','ZK Kekistani'], chain:'ETH', ageSec:1450, riskyProfile:false, smartWallets:3, chg5m:-6.4, top10Pct:17.2, bundlePct:5.0 }),
+    createToken({ pair:['PUMPBOT','Pump Sniper'], chain:'SOL', ageSec:64, riskyProfile:true, isHoneypot:true, sellTax:38, mintRevoked:true, freezeRevoked:false, lpBurned:false, chg5m:112.5 }),
+    createToken({ pair:['NEKOCHAN','Neko Alpha'], chain:'SOL', ageSec:610, riskyProfile:false, smartWallets:4, bondingPct:78, chg5m:15.2, top10Pct:16.5 }),
+    createToken({ pair:['CHADGPT','Chad GPT'], chain:'BASE', ageSec:2200, riskyProfile:true, mintRevoked:true, freezeRevoked:true, lpBurned:false, top10Pct:33.1, chg5m:-14.8 }),
+    createToken({ pair:['SIGMADOG','Sigma Doge'], chain:'SOL', ageSec:330, riskyProfile:false, smartWallets:3, bondingPct:82, chg5m:31.0, top10Pct:14.1 }),
+  ];
+
+  const state = {
+    tokens: initialTokens,
+    selectedId: initialTokens[0].id,
+    chain: 'ALL',
+    preset: 'ALL',
+    sortBy: 'aiScore',
+    search: '',
+    paused: false,
+    safeMode: false,
+    paperSol: 12.500,
+    solUsd: 196.40,
+    presetBuySol: 0.5,
+    slippagePct: 5,
+    mevProtect: true,
+    riskGateAckId: null,
+    activeTab: 'positions',
+    chartTf: '1m',
+    positions: [
+      {
+        id: 'pos_1',
+        tokenId: initialTokens[0].id,
+        sym: initialTokens[0].sym,
+        chain: initialTokens[0].chain,
+        solInvested: 1.0,
+        entryPrice: initialTokens[0].price * 0.86,
+        tpPct: 100,
+        slPct: -30,
+        openedAt: '2m ago'
+      }
+    ],
+    alerts: [
+      { id: 'al1', type: 'info', tokenId: initialTokens[0].id, text: `🐋 Smart Money Inflow: 5 tracked wallets entered $${initialTokens[0].sym} (AI Score ${initialTokens[0].aiScore})`, time: '12s ago' },
+      { id: 'al2', type: 'crit', tokenId: initialTokens[5].id, text: `🚨 Honeypot Simulation Triggered on $${initialTokens[5].sym}: 38% Sell Tax + Freeze Authority ACTIVE`, time: '38s ago' },
+      { id: 'al3', type: 'warn', tokenId: initialTokens[3].id, text: `⚠️ Block-0 Bundle Cluster (31.5%) detected on $${initialTokens[3].sym} — High dump probability`, time: '1m ago' }
+    ],
+    rules: {
+      minAiScore: 0,
+      minLiq: 0,
+      maxTop10: 100,
+      requireMintRevoked: false
+    }
+  };
+
+  // ==========================================
+  // 2. FORMATTERS & SVG GENERATORS
+  // ==========================================
+  function formatAge(sec) {
+    if (sec < 60) return `${sec}s`;
+    if (sec < 3600) return `${Math.floor(sec / 60)}m`;
+    return `${Math.floor(sec / 3600)}h`;
+  }
+  function formatUsd(n) {
+    if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+    if (n >= 1e3) return `$${(n / 1e3).toFixed(1)}K`;
+    return `$${n.toFixed(0)}`;
+  }
+  function formatPrice(p) {
+    if (p >= 0.01) return `$${p.toFixed(4)}`;
+    if (p >= 0.0001) return `$${p.toFixed(6)}`;
+    return `$${p.toFixed(7)}`;
+  }
+  function shortCA(ca) {
+    return ca.slice(0, 4) + '...' + ca.slice(-4);
+  }
+
+  function sparklineSVG(arr, up) {
+    const w = 66, h = 24;
+    const min = Math.min(...arr), max = Math.max(...arr);
+    const span = max - min || 1;
+    const pts = arr.map((v, i) => {
+      const x = (i / (arr.length - 1)) * w;
+      const y = h - ((v - min) / span) * (h - 4) - 2;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const col = up ? '#10b981' : '#ef4444';
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${col}" stroke-width="1.6" points="${pts}" /></svg>`;
+  }
+
+  function detailChartSVG(token) {
+    const w = 385, h = 128;
+    const arr = token.history;
+    const min = Math.min(...arr), max = Math.max(...arr);
+    const span = max - min || 1;
+    const coords = arr.map((v, i) => ({
+      x: (i / (arr.length - 1)) * (w - 16) + 8,
+      y: h - ((v - min) / span) * (h - 24) - 12
+    }));
+    const linePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+    const areaPts = `8,${h-8} ${linePts} ${w-8},${h-8}`;
+    const up = token.chg5m >= 0;
+    const col = up ? '#10b981' : '#ef4444';
+    const fill = up ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)';
+
+    const markers = (token.smartMarks || []).map(idx => {
+      const pt = coords[Math.min(coords.length - 1, idx)];
+      if (!pt) return '';
+      return `
+        <circle cx="${pt.x}" cy="${pt.y}" r="4.5" fill="#06b6d4" stroke="#07090d" stroke-width="1.5"/>
+        <text x="${pt.x}" y="${pt.y - 7}" fill="#67e8f9" font-size="8.5" text-anchor="middle" font-family="monospace">🐋</text>
+      `;
+    }).join('');
+
+    return `
+      <svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block;">
+        <line x1="8" y1="${h*0.25}" x2="${w-8}" y2="${h*0.25}" stroke="#1a2232" stroke-dasharray="3 3"/>
+        <line x1="8" y1="${h*0.5}" x2="${w-8}" y2="${h*0.5}" stroke="#1a2232" stroke-dasharray="3 3"/>
+        <line x1="8" y1="${h*0.75}" x2="${w-8}" y2="${h*0.75}" stroke="#1a2232" stroke-dasharray="3 3"/>
+        <polygon fill="${fill}" points="${areaPts}" />
+        <polyline fill="none" stroke="${col}" stroke-width="2" points="${linePts}" />
+        ${markers}
+      </svg>
+    `;
+  }
+
+  function showToast(msg) {
+    const c = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = msg;
+    c.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  // ==========================================
+  // 3. FILTERING & SORTING
+  // ==========================================
+  function getFilteredTokens() {
+    const q = state.search.trim().toLowerCase();
+    return state.tokens
+      .filter(t => {
+        if (state.safeMode && (t.riskScore >= 65 || t.isHoneypot)) return false;
+        if (state.chain !== 'ALL' && t.chain !== state.chain) return false;
+        if (q && !t.sym.toLowerCase().includes(q) && !t.name.toLowerCase().includes(q) && !t.ca.toLowerCase().includes(q)) return false;
+
+        // Preset filters
+        if (state.preset === 'FRESH' && t.ageSec > 900) return false;
+        if (state.preset === 'BONDING' && t.bondingPct < 75) return false;
+        if (state.preset === 'LOWRISK' && (t.riskScore > 32 || !t.mintRevoked || !t.lpBurned)) return false;
+        if (state.preset === 'WHALE' && t.smartWallets < 3) return false;
+        if (state.preset === 'DEGEN' && t.riskScore < 55) return false;
+
+        // User custom rule thresholds
+        if (t.aiScore < state.rules.minAiScore) return false;
+        if (t.liq < state.rules.minLiq) return false;
+        if (t.top10Pct > state.rules.maxTop10) return false;
+        if (state.rules.requireMintRevoked && !t.mintRevoked) return false;
+
+        return true;
+      })
+      .sort((a, b) => {
+        if (state.sortBy === 'ageSec') return a.ageSec - b.ageSec;
+        if (state.sortBy === 'riskScore') return a.riskScore - b.riskScore;
+        return b[state.sortBy] - a[state.sortBy];
+      });
+  }
+
+  // ==========================================
+  // 4. RENDERING FUNCTIONS
+  // ==========================================
+  function renderScanner() {
+    const list = getFilteredTokens();
+    document.getElementById('matchCount').textContent = `Showing ${list.length} of ${state.tokens.length} pairs`;
+
+    const tbody = document.getElementById('scannerBody');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:36px;color:var(--text-2);">No tokens match active filters or Safe Mode. Relax thresholds to view pairs.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(t => {
+      const selected = t.id === state.selectedId ? 'selected' : '';
+      const flash = t.flash || '';
+      const chgCls = t.chg5m >= 0 ? 'pos' : 'neg';
+      const buyPct = Math.round(t.breakdown.buyRatio * 100);
+
+      const aiCls = t.aiScore >= 72 ? 'score-high' : t.aiScore >= 45 ? 'score-mid' : 'score-low';
+      const riskLabel = t.riskScore >= 70 ? 'CRIT' : t.riskScore >= 42 ? 'MED' : 'LOW';
+      const riskCls = t.riskScore >= 70 ? 'score-low' : t.riskScore >= 42 ? 'score-mid' : 'score-high';
+
+      return `
+        <tr class="${selected} ${flash}" data-id="${t.id}">
+          <td>
+            <div class="token-cell">
+              <div class="avatar" style="background:${t.color};">
+                ${t.sym.slice(0,2)}
+                <span class="chain-dot ch-${t.chain}">${t.chain[0]}</span>
+              </div>
+              <div class="token-meta">
+                <div class="token-sym">
+                  <span>$${t.sym}</span>
+                  ${t.chain === 'SOL' && t.bondingPct < 100 ? `<span style="font-size:9.5px;color:#67e8f9;background:var(--cyan-dim);padding:0 4px;border-radius:3px;">${t.bondingPct}%</span>` : ''}
+                </div>
+                <div class="token-sub mono">
+                  <span class="${t.ageSec < 300 ? 'pos' : ''}">${formatAge(t.ageSec)}</span>
+                  <span>•</span>
+                  <span>${shortCA(t.ca)}</span>
+                  <span class="copy-ca" data-copy="${t.ca}" title="Copy Contract Address">❐</span>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td class="mono">
+            <div style="font-weight:700;">${formatPrice(t.price)}</div>
+            <div class="${chgCls}" style="font-size:11px;font-weight:600;">${t.chg5m >= 0 ? '+' : ''}${t.chg5m.toFixed(1)}%</div>
+          </td>
+          <td>${sparklineSVG(t.history.slice(-14), t.chg5m >= 0)}</td>
+          <td class="mono">
+            <div style="font-weight:600;">${formatUsd(t.mcap)}</div>
+            <div style="font-size:10.5px;color:${t.liq < 12000 ? 'var(--red)' : 'var(--text-2)'};">Liq ${formatUsd(t.liq)}</div>
+          </td>
+          <td class="mono">
+            <div style="font-weight:600;">${formatUsd(t.vol5m)}</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-2);">
+              <span class="pos">${t.buys5m}B</span>/<span class="neg">${t.sells5m}S</span>
+            </div>
+            <div class="tx-bar"><div class="tx-bar-fill" style="width:${buyPct}%;"></div></div>
+          </td>
+          <td>
+            <div class="safety-strip">
+              <span class="s-pill ${t.mintRevoked ? 's-ok' : 's-bad'}" title="Mint Authority">M:${t.mintRevoked ? '✓' : '✗'}</span>
+              <span class="s-pill ${t.freezeRevoked ? 's-ok' : 's-bad'}" title="Freeze Authority">F:${t.freezeRevoked ? '✓' : '✗'}</span>
+              <span class="s-pill ${t.lpBurned ? 's-ok' : 's-warn'}" title="LP Burned/Locked">LP:${t.lpBurned ? '✓' : '!'}</span>
+              <span class="s-pill ${t.top10Pct <= 22 ? 's-ok' : t.top10Pct <= 35 ? 's-warn' : 's-bad'}" title="Top 10 Holders %">T10:${t.top10Pct.toFixed(0)}%</span>
+            </div>
+            ${t.isHoneypot ? `<div style="font-size:9.5px;color:#fca5a5;margin-top:2px;font-weight:700;">⛔ HONEYPOT RISK</div>` : ''}
+          </td>
+          <td>
+            <span class="score-badge ${aiCls} mono">${t.aiScore}/100</span>
+          </td>
+          <td>
+            <span class="score-badge ${riskCls} mono">${riskLabel} ${t.riskScore}</span>
+          </td>
+          <td>
+            <button class="quick-snipe-btn ${t.riskScore >= 65 ? 'risky' : ''}" data-snipe="${t.id}">
+              ⚡ ${state.presetBuySol} SOL
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderInspector() {
+    const t = state.tokens.find(x => x.id === state.selectedId) || state.tokens[0];
+    const panel = document.getElementById('inspectorPanel');
+    if (!t) {
+      panel.innerHTML = '<div class="insp-section">Select a token to inspect.</div>';
+      return;
+    }
+
+    const aiCol = t.aiScore >= 72 ? 'var(--green)' : t.aiScore >= 45 ? 'var(--amber)' : 'var(--red)';
+    const riskCol = t.riskScore >= 70 ? 'var(--red)' : t.riskScore >= 42 ? 'var(--amber)' : 'var(--green)';
+    const orderUsd = state.presetBuySol * state.solUsd;
+    const estImpact = Math.min(49, (orderUsd / Math.max(1000, t.liq)) * 100 * 1.4);
+    const gateNeeded = (t.riskScore >= 65 || t.isHoneypot) && state.riskGateAckId !== t.id;
+
+    panel.innerHTML = `
+      <!-- Header & KPIs -->
+      <div class="insp-section">
+        <div class="insp-header">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <div class="avatar" style="background:${t.color};width:36px;height:36px;">${t.sym.slice(0,2)}</div>
+            <div>
+              <div style="font-weight:800;font-size:15px;">$${t.sym} <span style="font-weight:500;color:var(--text-2);font-size:12px;">${t.name}</span></div>
+              <div class="mono" style="font-size:10.5px;color:var(--text-2);">
+                ${t.chain} • Age ${formatAge(t.ageSec)} • CA: <span style="color:var(--cyan);cursor:pointer;" data-copy="${t.ca}">${shortCA(t.ca)} ❐</span>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:right;" class="mono">
+            <div style="font-weight:800;font-size:14px;">${formatPrice(t.price)}</div>
+            <div class="${t.chg5m >= 0 ? 'pos' : 'neg'}" style="font-size:11.5px;font-weight:700;">${t.chg5m>=0?'+':''}${t.chg5m.toFixed(2)}% (5m)</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid mono">
+          <div class="kpi-card"><div class="kpi-label">Market Cap</div><div class="kpi-val">${formatUsd(t.mcap)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Liquidity</div><div class="kpi-val" style="color:${t.liq<12000?'var(--red)':'var(--text-0)'}">${formatUsd(t.liq)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Smart Wallets</div><div class="kpi-val" style="color:#67e8f9;">${t.smartWallets} 🐋</div></div>
+          <div class="kpi-card"><div class="kpi-label">Rug Risk</div><div class="kpi-val" style="color:${riskCol};">${t.riskScore}/100</div></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-toolbar">
+            <span>Price Action &amp; Smart Money Entries (🐋)</span>
+            <span class="mono" style="color:var(--cyan);">TF: ${state.chartTf}</span>
+          </div>
+          ${detailChartSVG(t)}
+        </div>
+      </div>
+
+      <!-- Explainable AI Score Breakdown -->
+      <div class="insp-section">
+        <div class="section-title">
+          <span>🧠 Explainable AI Score Breakdown</span>
+          <span class="mono" style="color:${aiCol};font-size:12px;">${t.aiScore} / 100</span>
+        </div>
+
+        <div class="ai-factor">
+          <div class="ai-factor-top">
+            <span>Orderflow &amp; Momentum (30%)</span>
+            <span class="mono">${t.breakdown.flowPts}/30</span>
+          </div>
+          <div class="ai-bar-track"><div class="ai-bar-fill" style="width:${(t.breakdown.flowPts/30)*100}%;background:var(--cyan);"></div></div>
+          <div class="ai-reason">${t.breakdown.flowReason}</div>
+        </div>
+
+        <div class="ai-factor">
+          <div class="ai-factor-top">
+            <span>Smart Money &amp; Clustering (25%)</span>
+            <span class="mono">${t.breakdown.smartPts}/25</span>
+          </div>
+          <div class="ai-bar-track"><div class="ai-bar-fill" style="width:${(t.breakdown.smartPts/25)*100}%;background:var(--purple);"></div></div>
+          <div class="ai-reason">${t.breakdown.smartReason}</div>
+        </div>
+
+        <div class="ai-factor">
+          <div class="ai-factor-top">
+            <span>On-Chain Safety &amp; Supply (30%)</span>
+            <span class="mono">${t.breakdown.safetyPts}/30</span>
+          </div>
+          <div class="ai-bar-track"><div class="ai-bar-fill" style="width:${(t.breakdown.safetyPts/30)*100}%;background:var(--green);"></div></div>
+          <div class="ai-reason">${t.breakdown.safetyReason}</div>
+        </div>
+
+        <div class="ai-factor">
+          <div class="ai-factor-top">
+            <span>Social &amp; Narrative Velocity (15%)</span>
+            <span class="mono">${t.breakdown.socialPts}/15</span>
+          </div>
+          <div class="ai-bar-track"><div class="ai-bar-fill" style="width:${(t.breakdown.socialPts/15)*100}%;background:var(--amber);"></div></div>
+          <div class="ai-reason">${t.breakdown.socialReason}</div>
+        </div>
+
+        <div class="bear-box">
+          <h4>⚠️ AI Counter-Signals &amp; Risk Transparency</h4>
+          <ul>
+            ${t.bearCases.map(b => `<li>${b}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Contract & Rug Audit -->
+      <div class="insp-section">
+        <div class="section-title">
+          <span>🛡️ Contract &amp; Rug Audit</span>
+          <span style="font-size:10px;color:var(--text-3);">Automated Heuristic</span>
+        </div>
+        <div class="audit-grid mono">
+          <div class="audit-item">
+            <span>Mint Auth</span>
+            <span class="${t.mintRevoked?'pos':'neg'}">${t.mintRevoked?'REVOKED ✓':'ACTIVE ✗'}</span>
+          </div>
+          <div class="audit-item">
+            <span>Freeze Auth</span>
+            <span class="${t.freezeRevoked?'pos':'neg'}">${t.freezeRevoked?'REVOKED ✓':'ACTIVE ✗'}</span>
+          </div>
+          <div class="audit-item">
+            <span>LP Status</span>
+            <span class="${t.lpBurned?'pos':'warn'}">${t.lpBurned?'BURNED 100%':'UNLOCKED !'}</span>
+          </div>
+          <div class="audit-item">
+            <span>Honeypot Sim</span>
+            <span class="${t.isHoneypot?'neg':t.sellTax>5?'warn':'pos'}">${t.isHoneypot?'FAIL (REVERT)':`PASS (${t.sellTax}% tax)`}</span>
+          </div>
+          <div class="audit-item">
+            <span>Top 10 Holders</span>
+            <span class="${t.top10Pct<=22?'pos':t.top10Pct<=35?'warn':'neg'}">${t.top10Pct.toFixed(1)}%</span>
+          </div>
+          <div class="audit-item">
+            <span>Block-0 Bundle</span>
+            <span class="${t.bundlePct<=10?'pos':'neg'}">${t.bundlePct.toFixed(1)}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paper-Mode Sniper Execution -->
+      <div class="insp-section">
+        <div class="section-title">
+          <span>⚡ Paper Sniper Execution (Simulated)</span>
+          <span class="mono" style="color:#67e8f9;">Avail: ${state.paperSol.toFixed(3)} SOL</span>
+        </div>
+
+        <div class="exec-presets">
+          ${[0.1, 0.5, 1.0, 2.5].map(amt => `
+            <button class="preset-btn mono ${state.presetBuySol===amt?'active':''}" data-buyamt="${amt}">${amt} SOL</button>
+          `).join('')}
+        </div>
+
+        <div class="exec-settings">
+          <label style="display:flex;flex-direction:column;gap:3px;color:var(--text-2);">
+            Max Slippage
+            <select class="input" id="slipSelect">
+              ${[1, 3, 5, 10, 20].map(s => `<option value="${s}" ${state.slippagePct===s?'selected':''}>${s}%</option>`).join('')}
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:3px;color:var(--text-2);">
+            MEV / Sandwich Guard
+            <button class="btn ${state.mevProtect?'btn-active':''}" id="mevBtn">${state.mevProtect?'Jito MEV: ON':'Jito MEV: OFF'}</button>
+          </label>
+        </div>
+
+        <div class="impact-line mono">
+          <span>Est. Order Value: $${orderUsd.toFixed(0)}</span>
+          <span style="color:${estImpact > 5 ? 'var(--red)' : 'var(--text-1)'};">Est. Price Impact: ~${estImpact.toFixed(2)}%</span>
+        </div>
+
+        ${gateNeeded ? `
+          <div class="risk-gate-box">
+            <strong>PRE-TRADE RISK GATE:</strong> $${t.sym} carries <strong>${t.isHoneypot ? 'HONEYPOT' : 'CRITICAL RUG'}</strong> risk (${t.riskScore}/100). Paper execution is locked until you acknowledge risk.
+            <div style="margin-top:6px;">
+              <button class="btn btn-danger" id="ackRiskBtn" style="width:100%;justify-content:center;">Acknowledge Extreme Risk &amp; Unlock</button>
+            </div>
+          </div>
+        ` : `
+          <button class="btn ${t.riskScore >= 65 ? 'btn-danger' : 'btn-primary'}" id="execBuyBtn" style="width:100%;justify-content:center;padding:8px;font-size:12.5px;">
+            ⚡ Execute Paper Snipe (${state.presetBuySol} SOL on $${t.sym})
+          </button>
+        `}
+        <div style="font-size:10px;color:var(--text-3);margin-top:6px;text-align:center;">
+          Simulated execution only. Real on-chain trades face failed txns, slippage, and total loss.
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDock() {
+    document.getElementById('posCount').textContent = state.positions.length;
+    document.getElementById('alertCount').textContent = state.alerts.length;
+
+    let totalPnlSol = 0;
+    state.positions.forEach(p => {
+      const tok = state.tokens.find(t => t.id === p.tokenId);
+      const curPrice = tok ? tok.price : p.entryPrice;
+      const mult = curPrice / p.entryPrice;
+      totalPnlSol += p.solInvested * (mult - 1);
+    });
+    const pnlEl = document.getElementById('totalPnl');
+    pnlEl.textContent = `${totalPnlSol >= 0 ? '+' : ''}${totalPnlSol.toFixed(3)} SOL`;
+    pnlEl.className = totalPnlSol >= 0 ? 'pos' : 'neg';
+
+    const body = document.getElementById('dockBody');
+    if (state.activeTab === 'positions') {
+      if (state.positions.length === 0) {
+        body.innerHTML = `<div style="color:var(--text-2);padding:18px;text-align:center;">No open paper positions. Click ⚡ Snipe on any token to simulate an entry.</div>`;
+        return;
+      }
+      body.innerHTML = `
+        <table class="pos-table mono">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Size</th>
+              <th>Entry Price</th>
+              <th>Current</th>
+              <th>Unrealized PnL</th>
+              <th>Auto TP / SL</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.positions.map(p => {
+              const tok = state.tokens.find(t => t.id === p.tokenId);
+              const cur = tok ? tok.price : p.entryPrice;
+              const pct = ((cur / p.entryPrice) - 1) * 100;
+              const solPnl = p.solInvested * (pct / 100);
+              const cls = pct >= 0 ? 'pos' : 'neg';
+              return `
+                <tr>
+                  <td style="font-weight:700;cursor:pointer;" data-select="${p.tokenId}">$${p.sym} <span style="color:var(--text-3);font-size:10px;">(${p.openedAt})</span></td>
+                  <td>${p.solInvested.toFixed(2)} SOL</td>
+                  <td>${formatPrice(p.entryPrice)}</td>
+                  <td>${formatPrice(cur)}</td>
+                  <td class="${cls}" style="font-weight:700;">${solPnl>=0?'+':''}${solPnl.toFixed(3)} SOL (${pct>=0?'+':''}${pct.toFixed(1)}%)</td>
+                  <td><span class="pos">+${p.tpPct}%</span> / <span class="neg">${p.slPct}%</span></td>
+                  <td>
+                    <button class="btn" style="padding:2px 7px;font-size:10.5px;" data-sell-half="${p.id}">Sell 50%</button>
+                    <button class="btn btn-danger" style="padding:2px 7px;font-size:10.5px;" data-sell-all="${p.id}">Close 100%</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    } else if (state.activeTab === 'alerts') {
+      body.innerHTML = `
+        <div class="alert-feed">
+          ${state.alerts.map(a => `
+            <div class="alert-row ${a.type}" data-select="${a.tokenId}">
+              <span>${a.text}</span>
+              <span class="mono" style="color:var(--text-3);font-size:10.5px;white-space:nowrap;">${a.time}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      body.innerHTML = `
+        <div class="rules-grid">
+          <div class="rule-field">
+            <label>Min AI Conviction Score (${state.rules.minAiScore})</label>
+            <input type="range" min="0" max="90" step="5" value="${state.rules.minAiScore}" id="ruleAi" style="width:100%;" />
+          </div>
+          <div class="rule-field">
+            <label>Min Liquidity USD</label>
+            <select class="input" id="ruleLiq" style="width:100%;">
+              <option value="0" ${state.rules.minLiq===0?'selected':''}>Any Liquidity</option>
+              <option value="15000" ${state.rules.minLiq===15000?'selected':''}>$15,000+</option>
+              <option value="30000" ${state.rules.minLiq===30000?'selected':''}>$30,000+</option>
+              <option value="75000" ${state.rules.minLiq===75000?'selected':''}>$75,000+</option>
+            </select>
+          </div>
+          <div class="rule-field">
+            <label>Max Top-10 Concentration (${state.rules.maxTop10}%)</label>
+            <input type="range" min="15" max="100" step="5" value="${state.rules.maxTop10}" id="ruleTop10" style="width:100%;" />
+          </div>
+          <div class="rule-field">
+            <button class="btn ${state.rules.requireMintRevoked?'btn-active':''}" id="ruleMintBtn" style="width:100%;justify-content:center;">
+              ${state.rules.requireMintRevoked ? '✓ Mint Revoked Required' : 'Require Mint Revoked: OFF'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function renderAll() {
+    document.getElementById('paperBalance').textContent = `${state.paperSol.toFixed(3)} SOL`;
+    renderScanner();
+    renderInspector();
+    renderDock();
+  }
+
+  // ==========================================
+  // 5. EXECUTION & SIMULATION ACTIONS
+  // ==========================================
+  function executePaperSnipe(tokenId) {
+    const t = state.tokens.find(x => x.id === tokenId);
+    if (!t) return;
+    const amt = state.presetBuySol;
+    if (state.paperSol < amt) {
+      showToast('⚠️ Insufficient simulated SOL balance.');
+      return;
+    }
+    if ((t.riskScore >= 65 || t.isHoneypot) && state.riskGateAckId !== t.id) {
+      state.selectedId = t.id;
+      renderAll();
+      showToast(`🛡️ Risk Gate triggered for $${t.sym}. Review audit in inspector before entering.`);
+      return;
+    }
+
+    state.paperSol -= amt;
+    const existing = state.positions.find(p => p.tokenId === t.id);
+    if (existing) {
+      const totalSol = existing.solInvested + amt;
+      existing.entryPrice = ((existing.entryPrice * existing.solInvested) + (t.price * amt)) / totalSol;
+      existing.solInvested = totalSol;
+    } else {
+      state.positions.unshift({
+        id: 'pos_' + Date.now(),
+        tokenId: t.id,
+        sym: t.sym,
+        chain: t.chain,
+        solInvested: amt,
+        entryPrice: t.price,
+        tpPct: 100,
+        slPct: -35,
+        openedAt: 'just now'
+      });
+    }
+    state.alerts.unshift({
+      id: 'al_' + Date.now(),
+      type: 'info',
+      tokenId: t.id,
+      text: `⚡ Paper Snipe Executed: ${amt} SOL into $${t.sym} @ ${formatPrice(t.price)}`,
+      time: 'just now'
+    });
+    showToast(`⚡ Paper Snipe: ${amt} SOL → $${t.sym} @ ${formatPrice(t.price)}`);
+    renderAll();
+  }
+
+  function closePosition(posId, fraction) {
+    const idx = state.positions.findIndex(p => p.id === posId);
+    if (idx === -1) return;
+    const p = state.positions[idx];
+    const tok = state.tokens.find(t => t.id === p.tokenId);
+    const cur = tok ? tok.price : p.entryPrice;
+    const mult = cur / p.entryPrice;
+    const solSold = p.solInvested * fraction;
+    const returned = solSold * mult;
+    state.paperSol += returned;
+    const pnl = returned - solSold;
+
+    if (fraction >= 0.99) state.positions.splice(idx, 1);
+    else p.solInvested -= solSold;
+
+    showToast(`💰 Closed ${Math.round(fraction*100)}% $${p.sym}: ${pnl>=0?'+':''}${pnl.toFixed(3)} SOL`);
+    renderAll();
+  }
+
+  // Live Market Tick Simulator
+  function tickMarket() {
+    if (state.paused) return;
+    document.getElementById('rpcLatency').textContent = `${randInt(11, 29)}ms`;
+
+    state.tokens.forEach(t => {
+      t.ageSec += 2;
+      t.flash = '';
+      if (Math.random() < 0.55) {
+        // High-risk tokens occasionally experience simulated rug dumps
+        const rugDump = (t.riskScore >= 75 && Math.random() < 0.04);
+        const pctMove = rugDump ? -rand(0.35, 0.65) : rand(-0.055, 0.068);
+        const prev = t.price;
+        t.price = Math.max(0.000004, t.price * (1 + pctMove));
+        t.chg5m = Math.max(-92, Math.min(450, t.chg5m + pctMove * 100));
+        t.mcap = Math.max(3000, t.mcap * (1 + pctMove));
+        t.history.push(t.price);
+        if (t.history.length > 30) t.history.shift();
+
+        if (pctMove >= 0) {
+          t.buys5m += randInt(1, 5);
+          t.vol5m += rand(250, 3200);
+          t.flash = 'flash-up';
+        } else {
+          t.sells5m += randInt(1, 6);
+          t.vol5m += rand(200, 2400);
+          t.flash = 'flash-down';
+        }
+        if (t.chain === 'SOL' && t.bondingPct < 100 && pctMove > 0.02) {
+          t.bondingPct = Math.min(100, t.bondingPct + 1);
+        }
+        if (rugDump) {
+          state.alerts.unshift({
+            id: 'al_' + Date.now() + Math.random(),
+            type: 'crit',
+            tokenId: t.id,
+            text: `🚨 RUG / HEAVY DUMP DETECTED on $${t.sym}: Price dropped ${(pctMove*100).toFixed(0)}% in single block!`,
+            time: 'just now'
+          });
+        }
+        computeExplainableScores(t);
+      }
+    });
+
+    // Auto TP / SL check on paper positions
+    [...state.positions].forEach(p => {
+      const tok = state.tokens.find(t => t.id === p.tokenId);
+      if (!tok) return;
+      const pct = ((tok.price / p.entryPrice) - 1) * 100;
+      if (pct >= p.tpPct) {
+        state.alerts.unshift({ id:'tp_'+Date.now(), type:'info', tokenId:tok.id, text:`🎯 Take-Profit Hit (+${pct.toFixed(0)}%) on $${p.sym} paper position`, time:'just now' });
+        closePosition(p.id, 1);
+      } else if (pct <= p.slPct) {
+        state.alerts.unshift({ id:'sl_'+Date.now(), type:'warn', tokenId:tok.id, text:`🛑 Stop-Loss Hit (${pct.toFixed(0)}%) on $${p.sym} paper position`, time:'just now' });
+        closePosition(p.id, 1);
+      }
+    });
+
+    if (state.alerts.length > 25) state.alerts.length = 25;
+    renderAll();
+  }
+
+  // ==========================================
+  // 6. EVENT LISTENERS & SHORTCUTS
+  // ==========================================
+  document.getElementById('chainChips').addEventListener('click', e => {
+    const btn = e.target.closest('[data-chain]');
+    if (!btn) return;
+    document.querySelectorAll('#chainChips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    state.chain = btn.dataset.chain;
+    renderScanner();
+  });
+
+  document.getElementById('presetChips').addEventListener('click', e => {
+    const btn = e.target.closest('[data-preset]');
+    if (!btn) return;
+    document.querySelectorAll('#presetChips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    state.preset = btn.dataset.preset;
+    renderScanner();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    state.search = e.target.value;
+    renderScanner();
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    state.sortBy = e.target.value;
+    renderScanner();
+  });
+
+  document.getElementById('pauseBtn').addEventListener('click', togglePause);
+  function togglePause() {
+    state.paused = !state.paused;
+    document.getElementById('pauseBtn').textContent = state.paused ? 'Resume' : 'Pause';
+    document.getElementById('feedStatusText').textContent = state.paused ? 'FEED PAUSED' : 'LIVE STREAM';
+    document.getElementById('feedDot').className = state.paused ? 'dot-live dot-paused' : 'dot-live';
+  }
+
+  document.getElementById('killSwitchBtn').addEventListener('click', () => {
+    state.safeMode = !state.safeMode;
+    const btn = document.getElementById('killSwitchBtn');
+    btn.textContent = state.safeMode ? '🛡️ Safe Mode: ON' : '🛡️ Safe Mode: OFF';
+    btn.classList.toggle('btn-active', state.safeMode);
+    showToast(state.safeMode ? '🛡️ Safe Mode ON: Critical risk & honeypot tokens hidden.' : 'Safe Mode OFF: Showing all tokens.');
+    renderScanner();
+  });
+
+  document.getElementById('spawnTokenBtn').addEventListener('click', () => {
+    const prefixes = ['ALPHA','FROG','TURBO','NEURAL','CATWIF','SOLAI','PEPE2','PUMPX','HYPER','BASED'];
+    const sym = pick(prefixes) + randInt(1, 99);
+    const tok = createToken({ sym, name: sym + ' Protocol', ageSec: 12, bondingPct: randInt(18, 65) });
+    state.tokens.unshift(tok);
+    state.selectedId = tok.id;
+    state.alerts.unshift({
+      id: 'new_' + Date.now(),
+      type: tok.riskScore >= 65 ? 'warn' : 'info',
+      tokenId: tok.id,
+      text: `🆕 Fresh Launch Detected: $${tok.sym} (${tok.chain}) • AI ${tok.aiScore}/100 • Risk ${tok.riskScore}/100`,
+      time: 'just now'
+    });
+    showToast(`🆕 Simulated Launch: $${tok.sym} (AI ${tok.aiScore} | Risk ${tok.riskScore})`);
+    renderAll();
+  });
+
+  // Table Row, Copy CA, Quick Snipe Delegation
+  document.getElementById('scannerBody').addEventListener('click', e => {
+    const copyEl = e.target.closest('[data-copy]');
+    if (copyEl) {
+      e.stopPropagation();
+      navigator.clipboard?.writeText(copyEl.dataset.copy);
+      showToast(`❐ Copied CA: ${shortCA(copyEl.dataset.copy)}`);
+      return;
+    }
+    const snipeBtn = e.target.closest('[data-snipe]');
+    if (snipeBtn) {
+      e.stopPropagation();
+      executePaperSnipe(snipeBtn.dataset.snipe);
+      return;
+    }
+    const row = e.target.closest('tr[data-id]');
+    if (row) {
+      state.selectedId = row.dataset.id;
+      renderAll();
+    }
+  });
+
+  // Inspector Delegation
+  document.getElementById('inspectorPanel').addEventListener('click', e => {
+    const copyEl = e.target.closest('[data-copy]');
+    if (copyEl) {
+      navigator.clipboard?.writeText(copyEl.dataset.copy);
+      showToast(`❐ Copied CA: ${shortCA(copyEl.dataset.copy)}`);
+      return;
+    }
+    const buyPreset = e.target.closest('[data-buyamt]');
+    if (buyPreset) {
+      state.presetBuySol = parseFloat(buyPreset.dataset.buyamt);
+      renderAll();
+      return;
+    }
+    if (e.target.id === 'mevBtn') {
+      state.mevProtect = !state.mevProtect;
+      renderInspector();
+      return;
+    }
+    if (e.target.id === 'ackRiskBtn') {
+      state.riskGateAckId = state.selectedId;
+      renderInspector();
+      return;
+    }
+    if (e.target.id === 'execBuyBtn') {
+      executePaperSnipe(state.selectedId);
+    }
+  });
+
+  document.getElementById('inspectorPanel').addEventListener('change', e => {
+    if (e.target.id === 'slipSelect') {
+      state.slippagePct = parseInt(e.target.value, 10);
+    }
+  });
+
+  // Bottom Dock Tabs & Actions
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.activeTab = btn.dataset.tab;
+      renderDock();
+    });
+  });
+
+  document.getElementById('dockBody').addEventListener('click', e => {
+    const half = e.target.closest('[data-sell-half]');
+    if (half) { closePosition(half.dataset.sellHalf, 0.5); return; }
+    const all = e.target.closest('[data-sell-all]');
+    if (all) { closePosition(all.dataset.sellAll, 1); return; }
+    const sel = e.target.closest('[data-select]');
+    if (sel) {
+      state.selectedId = sel.dataset.select;
+      renderAll();
+      return;
+    }
+    if (e.target.id === 'ruleMintBtn') {
+      state.rules.requireMintRevoked = !state.rules.requireMintRevoked;
+      renderAll();
+    }
+  });
+
+  document.getElementById('dockBody').addEventListener('input', e => {
+    if (e.target.id === 'ruleAi') { state.rules.minAiScore = parseInt(e.target.value, 10); renderAll(); }
+    if (e.target.id === 'ruleTop10') { state.rules.maxTop10 = parseInt(e.target.value, 10); renderAll(); }
+  });
+  document.getElementById('dockBody').addEventListener('change', e => {
+    if (e.target.id === 'ruleLiq') { state.rules.minLiq = parseInt(e.target.value, 10); renderAll(); }
+  });
+
+  // Keyboard shortcuts for rapid scanning
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === '/') { e.preventDefault(); document.getElementById('searchInput').focus(); }
+    if (e.code === 'Space') { e.preventDefault(); togglePause(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const list = getFilteredTokens();
+      if (!list.length) return;
+      const idx = list.findIndex(t => t.id === state.selectedId);
+      const next = e.key === 'ArrowDown'
+        ? list[Math.min(list.length - 1, idx + 1)]
+        : list[Math.max(0, idx - 1)];
+      if (next) { state.selectedId = next.id; renderAll(); }
+    }
+  });
+
+  // Initial render & 2s market pulse
+  renderAll();
+  setInterval(tickMarket, 2000);
+})();
+</script>
+</body>
+</html>
